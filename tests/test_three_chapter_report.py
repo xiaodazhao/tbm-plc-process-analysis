@@ -160,7 +160,7 @@ def test_interface_normalization_does_not_change_content_or_membership():
 
 
 def test_reader_style_replaces_disclaimer_without_changing_support_or_numbers():
-    from scripts.run_three_chapter_content_revision import _apply_reader_style
+    from report_regression_support import _apply_reader_style
     draft = {'chapters': [{'chapter_id': 1, 'claims': [{
         'text': '07:36至07:41速度由18.56变为33.99mm/min。该窗口趋势不代表整个活动时段。',
         'fact_ids': ['F1'], 'relation_ids': ['R1'], 'phenomenon_ids': ['P1'],
@@ -261,7 +261,7 @@ def test_historical_context_is_limited_to_one_paragraph():
 
 
 def test_final_validation_correction_is_presentation_only():
-    from scripts.run_three_chapter_content_revision import _apply_final_validation_corrections
+    from report_regression_support import _apply_final_validation_corrections
     draft = {
         'chapters': [
             {'chapter_id': 1, 'claims': [{'text': 'keep-1'}]},
@@ -338,7 +338,7 @@ def test_required_ahead_segments_cannot_be_silently_omitted():
 
 
 def test_same_evidence_allows_prose_reorganisation_but_protects_values_and_sources():
-    from scripts.run_three_chapter_content_revision import _same_evidence
+    from report_regression_support import _same_evidence
     base = {
         'source': {'samples_sha256': 'same'},
         'facts': [

@@ -183,15 +183,26 @@ def writing_view(fact, pack):
         quotes = []
         for identity in data.get('original_fact_ids', []):
             f = originals[identity]
-            quote = f['data'].get('original_quote', f['canonical_text'])
-            clauses = [c for c in re.split('[。；]', quote) if c and not re.search('较前|建议.*等级|按.*级围岩', c)]
-            quotes.append('。'.join(clauses))
+            # Overview uses the same scoped text as its source fact, not the parent quote.
+            _, marker, quote = f['canonical_text'].partition('适用原文：')
+            if not marker:
+                quote = f['canonical_text'].split('设计描述：', 1)[-1]
+            clauses = [c for c in re.split('[，。；]', quote) if c and not re.search('较前|(?:建议|设计).*等级|按.*级围岩', c)]
+            quotes.append('，'.join(clauses))
         label = '设计背景：' if all(originals[i]['role']=='design_background' for i in data.get('original_fact_ids', [])) else '预报背景：'
         return label+'；'.join(dict.fromkeys(quotes)) if quotes else text
     if fact['fact_id']=='PARAMETER_ANALYSIS_SUMMARY':
-        stats = data['statistics']
+        stats = data.get('statistics') or {}
+        fields = [('advance_speed','推进速度'),('thrust','总推力'),('torque','刀盘扭矩')]
+        # An unavailable statistic already has a supported explanation upstream.
+        if any(not isinstance(stats.get(field), dict)
+               or isinstance(stats[field].get('median'), bool)
+               or not isinstance(stats[field].get('median'), (int, float))
+               or not math.isfinite(stats[field]['median'])
+               or not stats[field].get('unit') for field, _ in fields):
+            return text
         return '稳定推进典型水平：'+'、'.join(f"{name}中位数{stats[f]['median']:.2f}{stats[f]['unit']}" for f,name in
-            [('advance_speed','推进速度'),('thrust','总推力'),('torque','刀盘扭矩')])+'。'
+            fields)+'。'
     if fact['fact_id']=='COVERAGE_QUALITY':
         return f"有效状态支持{duration(data['supported_seconds'])}，未覆盖{duration(data['unsupported_seconds'])}，覆盖{data['coverage_percent']:.1f}%。"
     if fact['role']=='data_consistency_investigation_not_confirmed_cause':
@@ -236,7 +247,10 @@ def writing_view(fact, pack):
                 if field in data['changes'] and data['changes'][field]['percent'] is not None)
             +'。机器表现为'+directions+joint+'操作给定尚未核实。')
     if fact['role']=='prior_forecast':
-        quote = data['original_quote']
+        # Assembly has already scoped local risk clauses; do not reopen the parent quote.
+        _, marker, quote = text.partition('适用原文：')
+        if not marker:
+            return text
         quote = re.sub(r'该段围岩较前(?:一)?段(?:明显|稍|稍有)?变[好差][。；]?', '', quote)
         hit = data['day_intersection_m'] if fact['section']=='3.1' else data['ahead_intersection_m']
         return f"{data['document_type']}预测，原范围{span(data['original_range_m'])}，本节交集{span(hit)}。"+quote

@@ -8,7 +8,7 @@
 
 `pipeline.prepare → enrich_front → enrich_progress → investigate_progress → apply_report_decisions → unified_report_input.json → Planner/Generator/Editor → 既有核验与渲染`
 
-`scripts/investigate_progress.py`另提供无API的历史回放。它使用已有三天报告中的真实样本，逐行比较标准化CSV的开累进尺与盾首里程，保存调查JSON、人工空白核查表、上下文CSV、检查图及未发送规划请求。它不是另一个日报生成入口。
+进尺调查已作为上述正式prepare流程内的组件运行。早期三日独立回放脚本已归档，不是当前可用入口；历史样本与结果只作证据。
 
 ## 程序完成的判断
 
@@ -45,7 +45,6 @@
 conda activate LLMenv
 cd /Users/zhaoxiaoda/Desktop/tbm-plc-process-analysis
 python -B -m pytest tests/test_progress_investigation.py -q -p no:cacheprovider
-python scripts/investigate_progress.py --output outputs/my_progress_investigation
 python scripts/run_integrated_report.py --date 2024-02-28 --dry-run --output-dir outputs/my_progress_mainline_check
 ```
 

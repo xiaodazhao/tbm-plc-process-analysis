@@ -1,11 +1,7 @@
-# 保留目录说明
+# 当前保留的三个目录
 
-本次清理后只保留两个仍与当前数据有关的目录：
+- `plc_mapping_repair_v1`：当前329天默认分析输入与修复来源依赖，原路径保留。
+- `plc_standardized_export_20261025`：在用CSV标准化导出工具。
+- `paper_chapter4_evidence_audit_v1`：当前论文4.3离线审计、图表、案例和空白人工核查。
 
-- `plc_mapping_repair_v1/`：当前逐行字段修复程序、修复后的329天输入、来源/不确定项记录，以及日报仍直接读取的`replay/after`、`impact/*/after`。
-- `plc_standardized_export_20261025/`：导出`tbm_data_YYYYMMDD.csv`的工具及其测试；依赖上述逐行修复逻辑。
-
-目录名沿用既有路径，避免影响报告默认输入和历史比较，不表示其中的数据可以随意删除。
-当前报告的业务代码在 `tbm_process/`，执行入口在 `scripts/`。
-CAD/波形/地质建模/预测/异常检测等独立探索已移至项目外完整备份，不再混在当前调试目录中。
-当前清理清单见`../release/20261029/HISTORY_RELOCATION.csv`；旧清理说明保存在项目外历史归档。
+freeze2、收尾/维护候选、24天工具实验、12天模板对照及匿名材料已整体归入同级外部`tbm-plc-process-analysis-archive/historical_experiments`，不是删除。旧文件可按根目录ARCHIVE_RESTORE_GUIDE恢复。生产入口仍为`scripts/run_integrated_report.py`，候选未合并。

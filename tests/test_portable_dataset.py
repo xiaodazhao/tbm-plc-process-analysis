@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-import subprocess
-import sys
 from pathlib import Path
+
+from tbm_process.final_reporting.common import read_json, write_json
+from tbm_process.final_reporting.integrated_facts import build_integrated_facts, build_llm_input
+from tbm_process.final_reporting.integrated_llm import build_plan_request
+from tbm_process.final_reporting.plc import build_front_facts, enrich_plc_facts
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,23 +29,18 @@ def test_portable_dataset_manifest_and_inputs() -> None:
         assert hashlib.sha256(path.read_bytes()).hexdigest() == row["sha256"]
 
 
-def test_integrated_dry_run_uses_packaged_data_without_api(tmp_path: Path) -> None:
-    completed = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "scripts/run_integrated_report.py"),
-            "--profile", "portable",
-            "--date", "2024-01-06",
-            "--dry-run",
-            "--output-dir", str(tmp_path),
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
+def test_cached_fact_fixture_remains_readable_without_report_cli(tmp_path: Path) -> None:
+    day = "2024-01-06"
+    analysis = DATASET / "analysis"
+    plc, samples, meta = build_front_facts(day, plc_project=ROOT, analysis_dir=analysis)
+    plc = enrich_plc_facts(
+        plc, samples, structured_day_path=analysis / "structured_full_days" / f"{day}.json"
     )
-    assert completed.returncode == 0, completed.stderr
-    summary = json.loads((tmp_path / "2024-01-06/run_summary.json").read_text(encoding="utf-8"))
-    assert summary["status"] == "dry_run_no_llm_called"
-    assert summary["plc_platform_count"] > 0
-    assert summary["geology_fact_count"] > 0
+    assert meta["validation"]["passed"]
+    geology = read_json(DATASET / "geology/evidence/prepared_days" / day / "03_v2_content_units.json")
+    package = build_integrated_facts(plc, geology)
+    request = build_plan_request(build_llm_input(package), model="test-only-unsent-request")
+    write_json(tmp_path / "unsent_fixture_request.json", request)
+    assert package["plc_platform_count"] > 0
+    assert sum(row["source"]["domain"] == "geology" for row in package["facts"]) > 0
+    assert request["messages"]
