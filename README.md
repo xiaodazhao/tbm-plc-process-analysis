@@ -1,75 +1,66 @@
-# TBM施工日报研究：当前冻结主线
+# TBM施工日报自动生成
 
-冻结标识：`TBM-Daily-20261029-freeze1`。正式项目目录为本目录，桌面`tbm-report`不是源码仓库。
+## 唯一正式路线
 
-本次冻结的是可审查的工程实现，不是“事实准确率已经验证”或“论文正式实验已经完成”。
+本项目只维护一条日报生成路线，不再提供旧版、便携版、六章版或候选版切换。当前方法以[技术说明书](PROJECT_TECHNICAL_GUIDE_FOR_PAPER.md)和[路线登记](CURRENT_ROUTE.json)为准。历史实验是研究证据，不是其他正式系统。
 
-## 先看这四项
+```text
+已有PLC质量处理与平台/阶段缓存 + 地质预报/施工期素描/设计资料
+→ 当日统计、地质时间准入与实际推进范围/前方20 m匹配
+→ 结构化信息与来源组织（包含气体及适用的设计参考）
+→ 内容规划 → 正文生成 → 全文编辑 → 内容检查及既有一次定向修订
+→ 通过当前规则后输出HTML/PDF与来源索引
+```
 
-1. [详细研究摘要](docs/RESEARCH_SUMMARY_FROZEN.md)：数据、真实方法、代码职责、案例结果及限制。
-2. [后续实验设计草案](docs/EXPERIMENT_PROTOCOL_DRAFT.md)：研究问题、对照与消融、公平性和人工评价。
-3. [给GPT的项目交接](docs/GPT_HANDOFF.md)：防止外部讨论把历史原型当成当前版本。
-4. [最新完整日报](outputs/report_quality_release_20261029_r2/2024-02-28/2024-02-28.integrated.pdf)：2024-02-28，三页，来源与历史照片另附。
+唯一日报命令入口：`scripts/run_integrated_report.py`。
+实际调用：`engineering_reporting.cli.main → pipeline.run`。
+没有`--profile portable`；旧生成脚本已移至项目外，不再作为项目运行方式。
 
-## 唯一默认日报入口
+## 运行
+
+本机Python：`/Users/zhaoxiaoda/miniconda3/envs/LLMenv/bin/python`。
+依赖见三个`requirements*.txt`。原始数据、地质SQLite、注册资料仍为本机外部依赖，不随代码克隆自动获得。
 
 ```bash
 conda activate LLMenv
 cd /Users/zhaoxiaoda/Desktop/tbm-plc-process-analysis
-python scripts/run_integrated_report.py --date 2024-02-28 --dry-run --output-dir outputs/my_new_run
-```
-
-该命令准备全部事实和未发送的模型请求，不调用API。不要复用已有输出目录。
-明确需要付费生成时，再对自己的准备目录执行：
-
-```bash
-python scripts/run_integrated_report.py --date 2024-02-28 --resume --output-dir outputs/my_new_run
-```
-
-密钥仅放环境变量`DEEPSEEK_API_KEY`或本机`.env`，不能写进代码或交付包。
-
-**真实主流程：** 修复后PLC与既有阶段结果、地质库与最新素描、气体、原资料风险及设计参考
-→ 统一事实包与可复算的运行现象
-→ 整篇LLM内容规划
-→ 整篇生成及编辑
-→ 规则核验与有限修订
-→ 一次HTML/PDF渲染与成品检查。
-
-不是先写三章再追加气体或附录。详细顺序见[集成说明](docs/UNIFIED_ENGINEERING_REPORT.md)。
-
-## 目录职责
-
-| 位置 | 作用 |
-|---|---|
-| `tbm_process/engineering_reporting/` | 当前整篇日报主流程 |
-| `tbm_process/reporting_v2/`、`evidence_graph/`、`geology_store/` | 当前流程复用的计算、证据关系及数据库功能 |
-| `tbm_process/ingestion/`、`quality/`、`process/`、`dynamics/` | 保留的PLC处理与分段算法 |
-| `tbm_process/final_reporting/` | 仍被调用的共享接口及兼容组件，不是第二条默认主线 |
-| `experiments/plc_mapping_repair_v1/` | 修复程序、来源审计和当前329天输入；不能当中间产物删除 |
-| `experiments/plc_standardized_export_20261025/` | 标准化导出工具 |
-| `local_data/engineering_context/` | 本机设计PDF及本地检索索引，不能当缓存删除 |
-| `datasets/portable_30/` | 历史兼容回归数据，不代表新版完整集成输入 |
-| `outputs/report_quality_release_20261029_r2/` | 唯一当前接受的日报成果与全过程证据 |
-| `release/20261029/` | 冻结清单、数据盘点、测试日志和无API重放记录 |
-
-`run_three_chapter_report.py`等入口保留是为了历史回归与共享依赖，不用于新实验的默认日报生成。
-`--profile portable`必须显式选择，不能把它的结果当本冻结版本。
-
-## 清理与冻结边界
-
-历史成果、旧实验及一次性工具已移出工作树：`/Users/zhaoxiaoda/TBM历史归档/20261029_冻结前/`。
-路径迁移清单在`release/20261029/HISTORY_RELOCATION.csv`。
-保留历史失败及模型原始记录，不通过删除失败来制造成功率。
-原始资料、329天输入、冻结分段、地质SQLite和凭据未改动；未解封任何盲评密钥。
-
-当前不再扩展功能。后续先完成独立标注和预注册实验，不在正式测试日期上修改提示词。
-
-## 离线检查
-
-```bash
+python -B scripts/run_integrated_report.py --help
+python -B scripts/run_integrated_report.py --date 2024-02-28 --dry-run --output-dir outputs/new_preparation
 python -B -m pytest tests -q -p no:cacheprovider
-python -B scripts/audit_freeze_inventory.py --output release/my_readonly_inventory
 ```
 
-2026-10-29清理后：443项测试通过；单日完整事实准备通过，新增API调用0次。
-规则PASS、来源可追溯和PDF一致性均不等于独立工程事实准确率。语义仍标记`REVIEW`。
+`--dry-run`只准备证据和未发送请求，不生成模型正文，也不等于完整日报成功。真正生成需要明确执行非dry-run命令并具备本机API配置；始终使用新的输出目录，不覆盖原研究资料。此次收拢未调用API。
+
+## 正式目录
+
+|位置|职责|
+|---|---|
+|`tbm_process/`|在用处理、统计、关联、规划生成、检查和渲染组件；旧名称的共享包不代表独立路线|
+|`scripts/`|唯一日报入口及数据准备、查询和验证工具|
+|`configs/`、根目录配置|现有参数、字段映射、工程上下文；本轮未调整|
+|`tests/`|当前回归与无独立生成入口的历史辅助函数测试夹具|
+|`experiments/plc_mapping_repair_v1/`|实际运行依赖的329天缓存及修复来源，保留原路径|
+|`experiments/plc_standardized_export_20261025/`|现有标准化导出工具|
+|`experiments/paper_chapter4_evidence_audit_v1/`|保留原路径的论文证据审计、图表及核查清单，不是生成路线|
+|`local_data/`、`datasets/`、`.cache/`|检索资源、回归数据及在用本地模型缓存|
+|`docs/`|与同一实际执行链一致的说明|
+|`outputs/`|后续新运行输出位置；旧报告已移出|
+
+## 版本与边界
+
+2026-11-09维护：修复稳定统计缺项时的组装与显示中断，以及概况显示重新带回范围外地质位置的问题。缺项保留原说明，地质概况使用已裁剪适用文字；不补数，不改变PLC计算、地质准入、Prompt或核验规则。唯一日报入口不变；100天离线准备记录保存在项目外的`tbm-report/formal_experiment_100day_20261109/offline_completion/`，不覆盖历史实验。
+
+当前采用原根目录已在用生产实现（基底提交`dfb349a1d09617bbe850e05474501278b31ce085`，保留既有显示范围修复），本轮只收拢入口、测试依赖及文档。未合并历史候选，未更改PLC算法、匹配规则、Prompt、核验器或旧实验成绩。没有新建Git提交或冻结标签；精确文件SHA和回归见[收拢记录](ROUTE_CONSOLIDATION_REPORT.md)。
+
+实际推进范围与前方20 m范围分开；固定10 m单元不作为当前空间关联方法。预测、现场观察与设计参考分别保留资料性质。来源ID存在、规则PASS和PDF成功都不是工程事实准确率。当前修订行为及限制以实际生产代码和技术说明书为准，不能拿未合并候选的策略代替。
+
+## 论文材料和历史文件
+
+统一在项目外：[`tbm-plc-process-analysis-archive/consolidation_20261104/`](/Users/zhaoxiaoda/Desktop/tbm-plc-process-analysis-archive/consolidation_20261104/README.md)。
+
+- 本轮移出的研究资料：[统一查找入口](/Users/zhaoxiaoda/Desktop/tbm-plc-process-analysis-archive/consolidation_20261104/START_RESEARCH_MATERIALS.md)。60天、E5、人工评价、工程复核和论文交接资料均保留原相对结构。
+- 更早冻结实验：[`historical_experiments/experiments/`](/Users/zhaoxiaoda/Desktop/tbm-plc-process-analysis-archive/ARCHIVE_README.md)。
+- 原接受报告、旧入口、旧盘点和论文草稿均按本轮清单查找；没有删除研究资产。
+- [恢复说明](ARCHIVE_RESTORE_GUIDE.md)、[实际目录](FINAL_PROJECT_TREE.md)。
+
+后续AI工作须先读[AGENTS.md](AGENTS.md)，不得再把历史实验、候选或共享组件拼成第二条正式路线。

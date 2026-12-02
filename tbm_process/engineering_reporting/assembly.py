@@ -158,7 +158,7 @@ def assemble(day, folder, package, old_pack, activities, e, ctx, fs, gas, refere
     summary=activities['daily']['stable_statistics']
     measures=[]
     for field,name,unit in [('advance_speed','推进速度','mm/min'),('thrust','总推力','kN'),('torque','刀盘扭矩','kN·m')]:
-        value=summary[field]['median']
+        value=summary.get(field,{}).get('median')
         if value is not None:measures.append(f'{name}中位数{value:.2f}{unit}')
     if measures:
         fact(facts,'PLC_RESPONSE_CONTEXT','3.1',f"当天{span(e['day_range_m'])}范围合格稳定推进记录表现为"+'、'.join(measures)+

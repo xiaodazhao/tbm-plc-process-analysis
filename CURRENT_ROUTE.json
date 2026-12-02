@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "status": "sole_supported_daily_report_route",
+  "consolidated_on": "2026-11-04",
+  "source_base_commit": "dfb349a1d09617bbe850e05474501278b31ce085",
+  "git_tag_created": false,
+  "entrypoint": "scripts/run_integrated_report.py",
+  "dispatch": "tbm_process.engineering_reporting.cli.main",
+  "orchestrator": "tbm_process.engineering_reporting.pipeline.run",
+  "stages": [
+    "prepare: cached PLC analysis, geology time admission and chainage overlap, unified information and sources",
+    "generate: Planner, Generator, whole-report Editor, checks, existing bounded revision",
+    "render_report: fixed charts, HTML/PDF, source trace"
+  ],
+  "retired_profile": "portable",
+  "retired_report_entries": [
+    "scripts/run_engineering_report_v2.py",
+    "scripts/run_three_chapter_report.py",
+    "scripts/run_three_chapter_content_revision.py",
+    "scripts/run_evidence_graph_report.py",
+    "scripts/run_response_relation_pilot.py"
+  ],
+  "configuration_changes": false,
+  "business_algorithm_changes": false,
+  "prompt_changes": false,
+  "candidate_merges": [],
+  "maintenance_20261109": {
+    "scope": "missing_stable_statistics_and_overview_scoped_text_presentation",
+    "files": [
+      "tbm_process/engineering_reporting/organization.py",
+      "tbm_process/engineering_reporting/assembly.py"
+    ],
+    "no_imputed_statistics": true,
+    "PLC_geology_thresholds_prompts_and_verifier_unchanged": true,
+    "validation_directory": "/Users/zhaoxiaoda/Desktop/tbm-report/formal_experiment_100day_20261109/offline_completion"
+  },
+  "analysis_cache": "experiments/plc_mapping_repair_v1/replay/after",
+  "authoritative_guide": "PROJECT_TECHNICAL_GUIDE_FOR_PAPER.md",
+  "external_archive": "/Users/zhaoxiaoda/Desktop/tbm-plc-process-analysis-archive/consolidation_20261104",
+  "research_materials": "/Users/zhaoxiaoda/Desktop/tbm-plc-process-analysis-archive/consolidation_20261104/project_assets/research",
+  "limitations": [
+    "automatic rule PASS is not engineering semantic accuracy",
+    "unmerged candidate revision policies do not apply",
+    "fixed 10 m cells are not the current spatial method"
+  ]
+}

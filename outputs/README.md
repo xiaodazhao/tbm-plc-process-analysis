@@ -1,10 +1,8 @@
-# 当前唯一接受的日报成果
+# 当前日报输出位置
 
-`report_quality_release_20261029_r2/`是2026-10-29冻结时保留的当前成果。
-其中`2024-02-28/2024-02-28.integrated.pdf`为最新三章日报，HTML、完整事实、规划、模型原始请求回复、修改前后与核验记录一起保留。
+正式生成只从`scripts/run_integrated_report.py`进入；每次指定新的输出目录，不覆盖已有运行。
 
-目录名沿用真实运行名称，避免修改事实来源中的路径及SHA。`r2`不表示还有另一条活动主线。
-`before_*.pdf`等是这次运行的审计证据，不是可用于日常生成的另一个版本。
-历史多日期开发结果已移至项目外归档，见`../release/20261029/HISTORY_RELOCATION.csv`。
+早期接受报告已完整移至同级外部归档：
+`tbm-plc-process-analysis-archive/consolidation_20261104/project_assets/outputs/report_quality_release_20261029_r2/`。
 
-新运行必须另建输出目录；不要覆盖冻结成果。`--dry-run`无API，`--resume`会付费调用。
+模型实验报告位于外部研究包，不与新生产输出混放。HTML/PDF成功不等于工程语义已全部核实。

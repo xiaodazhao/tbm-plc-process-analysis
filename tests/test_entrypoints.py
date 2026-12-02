@@ -23,12 +23,7 @@ def test_output_writer_is_importable() -> None:
         "scripts/run_current_analysis.py",
         "scripts/run_integrated_report.py",
         "scripts/prepare_portable_dataset.py",
-        "scripts/run_engineering_report_v2.py",
-        "scripts/run_three_chapter_report.py",
         "scripts/verify_engineering_report_v2.py",
-        "scripts/run_evidence_graph_report.py",
-        "scripts/run_response_relation_pilot.py",
-        "scripts/audit_response_relation_pilot.py",
         "scripts/build_geology_store.py",
         "scripts/query_geology_store.py",
         "scripts/serve_geology_store.py",
@@ -38,7 +33,7 @@ def test_output_writer_is_importable() -> None:
         "scripts/build_plc_dataset_view.py",
     ],
 )
-def test_formal_cli_help_imports_are_complete(relative_path: str) -> None:
+def test_current_cli_help_imports_are_complete(relative_path: str) -> None:
     completed = subprocess.run(
         [sys.executable, str(PROJECT_ROOT / relative_path), "--help"],
         cwd=PROJECT_ROOT,

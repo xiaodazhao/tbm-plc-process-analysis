@@ -22,7 +22,7 @@ from tbm_process.final_reporting.integrated_llm import (
     validate_plan,
 )
 from tbm_process.final_reporting.rendering import _narrative_html
-from scripts.run_integrated_report import _geology_plan, _run_model
+from report_regression_support import _geology_plan, _run_model
 
 
 def _plc() -> dict:
